@@ -17,8 +17,11 @@ bool is_integer_literal(const Expr &expr) {
     return literal && literal->kind() == LiteralKind::Integer;
 }
 
+// checking if the dimesion is
 bool is_dimension_expression(const Expr &expr) {
-    if (const auto *group = dynamic_cast<const Grp *>(&expr)) {
+    if (const auto *group = dynamic_cast<const Grp *>(
+            &expr)) { // dynamic_cast is safe here because we are checking the
+                      // type of expr
         return is_dimension_expression(group->expr());
     }
     if (const auto *unary = dynamic_cast<const Unary *>(&expr)) {
@@ -42,7 +45,7 @@ bool is_dimension_expression(const Expr &expr) {
 }
 
 std::optional<std::uint64_t> evaluate_dimension(const Expr &expr) {
-    if (const auto *group = dynamic_cast<const Grp *>(&expr)) {
+    if (const auto *group = dynamic_cast<const Grp *>(&expr)) { //
         return evaluate_dimension(group->expr());
     }
     if (const auto *literal = dynamic_cast<const Literal *>(&expr)) {
@@ -130,11 +133,101 @@ void TypeChecker::visit(const StructFieldDecl &field) {
 }
 
 void TypeChecker::visit(const Stmt &stmt) {
-    visit_unhandled_statement(stmt);
+    type_error(stmt, "unknown statement kind");
 }
 
-void TypeChecker::visit_unhandled_statement(const Stmt &stmt) {
+void TypeChecker::visit(const VarDeclStmt &stmt) {
     type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const AssignmentStatement &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const RetStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const ExprStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const IfStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const WhileStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const ForStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const BreakStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const ContinueStmt &stmt) {
+    type_error(stmt, "statement type checking is not implemented");
+}
+
+void TypeChecker::visit(const Expr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const Literal &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const Identifier &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(
+    const Grp &expr) { // a grp is a group of expression, all in a parenthesis,
+                       // so we just check the expression inside the group
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const Unary &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const BinaryExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const RangeExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const CallCastExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const CastExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const IndexExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const FieldAccessExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const ArrayExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const RepeatArrayExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
+}
+
+void TypeChecker::visit(const StructConstructionExpr &expr) {
+    type_error(expr, "expression type checking is not implemented");
 }
 
 ResolvedType TypeChecker::check_type(const Type &type) {
@@ -220,5 +313,5 @@ ResolvedType TypeChecker::type_error(const Node &node, const char *message) {
         listener_->report(
             {DiagnosticSeverity::Error, node.location(), message});
     }
-    return ResolvedType(ErrorTypeData{});
+    return ResolvedType(ErrorTypeData{std::string(message)});
 }

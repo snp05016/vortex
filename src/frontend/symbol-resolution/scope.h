@@ -131,6 +131,8 @@ class ScopeStack {
 // Resolves symbols in the AST using a stack of scopes.
 class ScopeResolver : private AstWalker {
   public:
+    virtual ~ScopeResolver() = default;
+
     // creating a listener to report errors and warning during sym res
     explicit ScopeResolver(DiagnosticListener *listener) : listener_(listener) {
     }
@@ -165,6 +167,8 @@ class ScopeResolver : private AstWalker {
     }
 
   private:
+    // all these overriding patterns will be called by walk() to resolved the
+    // symbols in the ast
     void visit(const Decl &decl) override;
     void visit(const FunctionDecl &function) override;
     void visit(const StructDecl &structure) override;
